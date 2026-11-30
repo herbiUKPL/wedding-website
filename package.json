@@ -1,0 +1,28 @@
+{
+  "name": "wedding-website",
+  "version": "1.0.0",
+  "description": "A self-hosted wedding website: invitation, RSVP with a guest list, and a shared photo album, in up to three languages.",
+  "author": "Tomasz Herbasz",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "nodemailer": "10.3.1",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5"
+  },
+  "overrides": {
+    "minimatch": "11.0.3"
+  }
+}

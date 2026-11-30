@@ -1,0 +1,32 @@
+# Try it on your own computer, no domain needed:
+#   docker compose -f compose.local.yaml up -d --build
+# then open http://localhost:8080 and follow the setup wizard. The setup code is in: docker compose -f compose.local.yaml logs wedding
+services:
+  wedding:
+    build: .
+    image: wedding-website:latest
+    container_name: wedding
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      MALLOC_ARENA_MAX: "2"
+      # Plain http on your own computer, so cookies can't require https.
+      SECURE_COOKIES: "false"
+      # No reverse proxy in front on your own computer.
+      TRUST_PROXY: "false"
+    # Only this computer can open it, not others on the same wifi.
+    ports:
+      - "127.0.0.1:8080:3000"
+    volumes:
+      - wedding_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+
+volumes:
+  wedding_data:

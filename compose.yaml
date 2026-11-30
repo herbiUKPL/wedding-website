@@ -1,0 +1,56 @@
+# Your wedding website with automatic HTTPS.
+#
+#   1. Point your domain's DNS (an A record) at this server.
+#   2. Create a .env file next to this one with:  DOMAIN=ourwedding.com
+#   3. docker compose up -d
+#   4. Open https://ourwedding.com and follow the setup wizard. The setup code is in: docker compose logs wedding
+#
+# Caddy gets and renews the HTTPS certificate by itself. Ports 80 and 443 must be open.
+services:
+  wedding:
+    build: .
+    image: wedding-website:latest
+    container_name: wedding
+    restart: unless-stopped
+    # DOMAIN and any other settings from the README go in .env next to this file.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+      # sharp keeps freed image memory unless arenas are capped.
+      MALLOC_ARENA_MAX: "2"
+    volumes:
+      - wedding_data:/data
+    # The app only writes to /data (and image work in /tmp), runs as an ordinary user and needs no privileges.
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    # Big photos take a lot of memory to resize; this keeps a spike from hurting the rest of the server.
+    mem_limit: 3g
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - wedding
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in a .env file next to compose.yaml, like DOMAIN=ourwedding.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  wedding_data:
+  caddy_data:
+  caddy_config:

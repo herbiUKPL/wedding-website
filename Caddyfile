@@ -1,0 +1,14 @@
+# Serves the wedding website on your domain over HTTPS. Caddy fetches the certificate itself.
+{$DOMAIN} {
+	encode zstd gzip
+	# Photos are at most 40 MB; refuse anything larger before it reaches the app.
+	request_body {
+		max_size 50MB
+	}
+	reverse_proxy wedding:3000
+}
+
+# www. goes to the main address.
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

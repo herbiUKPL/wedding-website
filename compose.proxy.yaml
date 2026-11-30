@@ -1,0 +1,46 @@
+# For a server that already runs a reverse proxy (nginx, Nginx Proxy Manager, Traefik, Caddy...):
+# the website only, no HTTPS of its own. Your proxy reaches it at http://wedding:3000 over a Docker
+# network that holds just the proxy and the website.
+#
+#   1. docker network create wedding-proxy
+#   2. docker network connect wedding-proxy <your proxy's container name>
+#   3. echo "COMPOSE_FILE=compose.proxy.yaml" > .env     (so plain "docker compose" uses this file)
+#   4. docker compose up -d --build
+#   5. Point your proxy at http://wedding:3000 and allow uploads of 50 MB.
+#
+# Using a network you already have? Set PROXY_NETWORK=<its name> in .env, but only if nothing else
+# is on it: the website trusts whoever connects to it to report the visitor's address.
+services:
+  wedding:
+    build: .
+    image: wedding-website:latest
+    container_name: wedding
+    restart: unless-stopped
+    # Your settings (see the README) go in .env next to this file.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+      MALLOC_ARENA_MAX: "2"
+    volumes:
+      - wedding_data:/data
+    networks:
+      - proxy
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    mem_limit: 3g
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-wedding-proxy}
+
+volumes:
+  wedding_data:

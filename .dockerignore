@@ -5,3 +5,4 @@ design
 .env.*
 data
 *.md
+!CHANGELOG.md

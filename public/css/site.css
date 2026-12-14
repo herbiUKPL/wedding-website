@@ -521,6 +521,19 @@ a { color: inherit; }
   .support:has(a:hover, a:focus-visible) .cup__body { animation: none; }
 }
 .support--foot { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.version-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--grey); margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.settings > .support--foot + .version-foot { margin-top: -40px; padding-top: 0; border-top: 0; } /* one block with the line above */
+
+/* What's new: one release per block, version and date as its heading. */
+.releases { list-style: none; padding: 0; display: flex; flex-direction: column; max-width: 40em; }
+.release { padding: 24px 0; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+.release:first-child { padding-top: 8px; border-top: 0; }
+.release__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-family: var(--display); }
+.release__version { font-weight: 700; font-size: 22px; line-height: 1.2; }
+.release__date { font-weight: 600; font-size: 15px; color: var(--grey); }
+.release__for { margin-top: 4px; font-size: 15px; color: var(--grey); }
+.release__list { margin-top: 12px; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
+.release__list li::marker { color: var(--red); }
 
 /* ---- RSVP ---- */
 

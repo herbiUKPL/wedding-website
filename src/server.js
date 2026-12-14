@@ -26,7 +26,7 @@ import { Social } from './social.js';
 import { dayKey, Stats } from './stats.js';
 import { Busy, DiskFull, SIZES, Store, UnsupportedImage } from './store.js';
 import {
-  adminCommentsPage, adminContentPage, adminRsvpPage, rsvpPage, adminLoginPage, SETTINGS_SECTIONS, setupPage, adminPhotosPage, adminSettingsPage, adminSharePage, adminVisitorsPage, albumPage, dayPage, galleryPage, homePage, lockPage,
+  adminCommentsPage, adminContentPage, adminRsvpPage, rsvpPage, adminLoginPage, SETTINGS_SECTIONS, setupPage, adminPhotosPage, adminSettingsPage, adminSharePage, adminWhatsNewPage, adminVisitorsPage, albumPage, dayPage, galleryPage, homePage, lockPage,
   maintenancePage, notFoundPage,
 } from './views/pages.js';
 import { asset, url } from './views/layout.js';
@@ -563,6 +563,7 @@ r.post('/album/api/photos/:id/comments', needs('guest', { api: true }), commentL
 const adminPages = {
   '/admin': adminPhotosPage, '/admin/comments': adminCommentsPage, '/admin/visitors': adminVisitorsPage, '/admin/share': adminSharePage,
   '/admin/content': adminContentPage, '/admin/settings': adminSettingsPage, '/admin/rsvp': adminRsvpPage,
+  '/admin/whats-new': adminWhatsNewPage,
 };
 const CONTENT_SECTIONS = SECTIONS.map((s) => s.id).filter((id) => !SETTINGS_SECTIONS.includes(id));
 const RANGES = [7, 30, 90];

@@ -169,6 +169,8 @@ Then open http://localhost:8080.
 
 - **Updates.** In the `wedding` folder: `git pull && docker compose up -d --build`. Your text and photos are kept
   separately from the code, so updates don't touch them.
+- **What's new.** [CHANGELOG.md](CHANGELOG.md) lists what changed in each version. Admins see it too, from the
+  foot of the Settings pages.
 - **Backups.** Settings → Website → Download a backup gives you every photo, your text and your replies in one
   zip. Do it after the wedding, once guests have added their photos. Admin passwords and the email password are
   left out on purpose, so a copy of the zip can't be used to sign in.

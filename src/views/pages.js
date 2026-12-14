@@ -1,6 +1,7 @@
-import { config } from '../config.js';
+import { config, PROJECT_URL } from '../config.js';
 import { accounts } from '../accounts.js';
 import { SECTIONS, section } from '../content-schema.js';
+import { changelog, longDate as changelogDate } from '../changelog.js';
 import { content as c } from '../content.js';
 import { activeLangs, dictionaries, fill, LANGUAGES } from '../i18n/index.js';
 import { formatCode } from '../rsvp.js';
@@ -1047,8 +1048,39 @@ export function adminSettingsPage({ adminName, counts, maintenance, launched, la
       ${subNav('Settings', SETTINGS_PAGES.map((p) => ({ ...p, href: `${url('admin/settings')}?page=${p.id}` })), pageId)}
       ${withTips(SETTINGS_TIPS[pageId], pages[pageId]())}
       ${supportFoot(support)}
+      ${versionFoot()}
     </div>`;
   return adminShell({ section: 'settings', adminName, counts, maintenance, content, scripts: ['js/admin.js'], styles: pageId === 'look' ? [allFontsUrl()] : [] });
+}
+
+// "Version 1.0.0 · What's new" at the very foot of the Settings pages, for every admin.
+function versionFoot() {
+  return html`<p class="version-foot">${config.version ? html`<span>Version ${config.version}</span><span aria-hidden="true">·</span>` : ''}<a class="link link--inline" href="${url('admin/whats-new')}">What’s new</a></p>`;
+}
+
+// ---- What's new: the releases in CHANGELOG.md (see changelog.js) ----
+
+export function adminWhatsNewPage({ adminName, counts, maintenance }) {
+  const entries = changelog();
+  const intro = html`What changed in each version of Wedding website, newest first.${config.version ? html` This website runs version ${config.version}.` : ''}`;
+  const body = entries.length
+    ? html`<ol class="releases">${entries.map((e) => {
+      const id = e.version || e.date;
+      return html`<li class="release" id="${id}" aria-labelledby="${id}-h">
+        <h3 class="release__h" id="${id}-h">${e.version ? html`<span class="release__version">${e.version}</span>` : ''}<time class="release__date" datetime="${e.date}">${changelogDate(e.date)}</time></h3>
+        ${e.for ? html`<p class="release__for">For: ${e.for}</p>` : ''}
+        <ul class="release__list">${e.items.map((item) => html`<li>${item}</li>`)}</ul>
+      </li>`;
+    })}</ol>`
+    : html`<p class="muted">Nothing to show yet.</p>`;
+  const content = html`
+    <div class="admin-section settings">
+      ${withTips([
+        html`Newer versions are listed on <a class="link link--inline" href="${PROJECT_URL}/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>.`,
+        html`To update, follow <a class="link link--inline" href="${PROJECT_URL}#looking-after-it" target="_blank" rel="noopener noreferrer">Looking after it<span class="visually-hidden"> (opens in a new tab)</span></a> in the guide. Your text and photos stay as they are.`,
+      ], panel('whats-new', 'What’s new', body, intro))}
+    </div>`;
+  return adminShell({ section: 'settings', adminName, counts, maintenance, content });
 }
 
 // ---- Content editor ----
